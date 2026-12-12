@@ -24,7 +24,7 @@ h1, h2, p, dl, dd { margin: 0; }
   padding: 22px 0 18px; border-bottom: 1px solid var(--rule);
 }
 .wordmark { font: 600 17px/1.2 var(--serif); letter-spacing: .15em; text-decoration: none; }
-.wordmark span { color: var(--wine); }
+.brand-title .wordmark, .wordmark span { color: var(--wine); }
 .technical { font-size: 12px; color: var(--muted); text-decoration: none; }
 .technical:hover { text-decoration: underline; }
 .workbench-links { display: flex; flex-wrap: wrap; align-items: center; gap: 9px 13px; }
@@ -222,20 +222,9 @@ summary{cursor:pointer;color:var(--wine);font-size:13px;padding:10px 0}
   min-width: 144px;
   min-height: 44px;
   padding: 8px 16px;
-  border: 1px solid #9b303d;
-  border-radius: 4px;
-  background: #9b303d;
-  color: #fff;
   font-size: 14px;
   font-weight: 600;
   white-space: nowrap;
-}
-.preview-selection .remove-bead:not(:disabled):hover {
-  background: #812333;
-  border-color: #812333;
-}
-.preview-selection .remove-bead:not(:disabled):active {
-  background: #681b28;
 }
 #order-feedback:not(:empty){position:fixed;top:12px;left:50%;transform:translateX(-50%);background:#302322;color:white;border-radius:6px;padding:10px 18px;z-index:10;pointer-events:none}
 #counts{font-size:13px}

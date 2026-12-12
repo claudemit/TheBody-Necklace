@@ -4,23 +4,56 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>NECKLACE STUDIO · 项链定制</title>
-  <link rel="stylesheet" href="./studio.css">
-  <link rel="stylesheet" href="./pirata-one.css">
+  <link rel="preload" as="image" href="./preview-poster.webp" fetchpriority="high">
   <script>
-    document.addEventListener('DOMContentLoaded', function () {
-      if (!HTMLScriptElement.supports || !HTMLScriptElement.supports('importmap')) {
-        document.getElementById('scene-status').textContent =
-          '此浏览器可查看示例图。互动 3D 请在最新版系统浏览器中打开。';
-      }
+  if ('DecompressionStream' in window) {
+    window.studioCode = fetch('./studio-0386fd6d95bacdb71219141b.js.bin',{cache:'force-cache',priority:'high'}).catch(()=>null);
+    const entries = [["media/020304977beed32ca31de75e.glb",19200],["media/837ef1b48ab3e20709853b05.glb",19244],["media/fe64624cc0d3477e38d1a86a.glb",78264],["media/4528bf1bbe58906f713e304a.glb",32200],["media/08e111d03a5f3fe92109e5f3.glb",37736],["media/e0621ee73245999771cc21e2.glb",32768],["media/0e5f920f7c6198134acb9b7e.glb",26428],["media/2b32bb626014c00d737bbb33.glb",50708],["media/ac5a39e6b89676247811ff89.glb",33048],["media/385b6e0772f1b4325a90c624.glb",61880]];
+    const models = window.strandModels = new Map();
+    const complete = entries.map(([file]) => {
+      let finish;
+      models.set(file,new Promise(resolve => {finish=resolve}));
+      return finish;
     });
+    (async () => {
+      const controller = new AbortController();
+      let timeout;
+      try {
+        timeout = setTimeout(()=>controller.abort(),45000);
+        const res = await fetch('./media/strand-fb353ef531bc43b99718cb9c.bin',{cache:'force-cache',priority:'low',signal:controller.signal});
+        if (!res.ok) throw Error('Model pack unavailable');
+        const reader = res.body.pipeThrough(new DecompressionStream('gzip')).getReader();
+        let index=0, offset=0;
+        const bytes = new Uint8Array(391476);
+        let end=entries[0][1];
+        while (true) {
+          const {done,value}=await reader.read();
+          if (done) break;
+          clearTimeout(timeout);
+          timeout = setTimeout(()=>controller.abort(),12000);
+          bytes.set(value,offset);
+          offset+=value.length;
+          while (index<entries.length && offset>=end) {
+            complete[index](bytes.buffer.slice(end-entries[index][1],end));
+            index++;
+            if(index<entries.length) end+=entries[index][1];
+          }
+        }
+      } catch { /* Missing entries fall back to the individual GLBs. */ }
+      finally {
+        clearTimeout(timeout);
+        complete.forEach(resolve => resolve(null));
+      }
+    })();
+  }
   </script>
-  <script type="importmap">
-    {"imports":{"three":"./vendor/build/three.module.min.js","three/addons/":"./vendor/examples/jsm/"}}
-  </script>
+  <link rel="stylesheet" href="./studio.css?v=wine">
+  <link rel="stylesheet" href="./atelier.css?v=brass1">
+  
 </head>
-<body>
+<body class="atelier">
   <header class="site-header">
-    <h1 class="brand-title"><a lang="en" class="wordmark" href="./index.html">Necklace <span>Studio</span></a><small>设计你的项链</small></h1>
+    <div class="identity" lang="en"><p>THE BODY STYLE</p><h1><a href="./index.html">NECKLACE STUDIO</a></h1><p>Design. Customize. Make it yours.</p></div>
   </header>
   <main id="studio" inert>
     <div class="intro">
@@ -29,13 +62,13 @@
 
     <div class="workbench">
       <section class="preview-column" aria-labelledby="preview-label">
-        <div class="stage" id="stage" data-backdrop="white">
+        <div class="stage" id="stage" data-backdrop="black">
           <div class="stage-top">
             <h2 id="preview-label">3D 预览</h2>
             <div class="stage-controls">
               <div class="shape-switch" role="group" aria-label="预览底色">
-                <button type="button" data-backdrop-option="white" aria-pressed="true">白底</button>
-                <button type="button" data-backdrop-option="black" aria-pressed="false">黑底</button>
+                <button type="button" data-backdrop-option="white" aria-pressed="false">白底</button>
+                <button type="button" data-backdrop-option="black" aria-pressed="true">黑底</button>
               </div>
               <div class="shape-switch" role="group" aria-label="展示形态">
                 <button type="button" data-shape="circle" aria-pressed="false">圆形</button>
@@ -44,7 +77,7 @@
               </div>
             </div>
           </div>
-          <img id="preview-poster" src="./preview-poster.png" alt="默认项链搭配示例" fetchpriority="high">
+          <img id="preview-poster" src="./preview-poster.webp" alt="默认项链搭配示例" fetchpriority="high">
           <div id="viewport"></div>
           <div class="scene-feedback">
             <p id="scene-status" role="status">正在加载真实模型…</p>
@@ -61,7 +94,7 @@
         <div class="preview-selection" role="group" aria-label="预览选中珠操作">
           <span id="bead-count"></span><p id="preview-selected-bead"></p>
           <div class="order-actions">
-            <button id="remove" class="remove-bead" type="button">删除选中珠子</button>
+            <button id="remove" class="primary remove-bead" type="button">删除选中珠子</button>
           </div>
         </div>
         <dl class="metrics">
@@ -140,7 +173,25 @@
     <p id="order-feedback" role="status"></p><p class="visually-hidden" id="edit-status" role="status"></p>
   </main>
   <p id="startup-status" role="alert"></p>
-  <script src="./meshopt-decoder.js"></script>
-  <script type="module" src="./studio.js"></script>
+  <script type="module">
+    const src = './studio-0386fd6d95bacdb71219141b.js';
+    async function load() {
+      if ('DecompressionStream' in window) {
+        let url;
+        try {
+          const res = await window.studioCode;
+          if (!res?.ok) throw Error('Bundle unavailable');
+          const bytes = await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+          url = URL.createObjectURL(new Blob([bytes],{type:'text/javascript'}));
+          await import(url);
+          return;
+        } catch { /* Use standard ES modules on older or restricted browsers. */ }
+        finally { if (url) URL.revokeObjectURL(url); }
+      }
+      await import(src);
+    }
+    load().catch(() => {document.getElementById('scene-status').textContent='加载失败，请刷新重试。'});
+  </script>
 </body>
 </html>
+
