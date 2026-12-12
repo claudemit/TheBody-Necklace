@@ -788,8 +788,8 @@
     padding: 14px 16px 12px;
   }
   .atelier .stage {
-    height: clamp(360px, 56svh, 520px);
-    min-height: 340px;
+    height: clamp(440px, 68svh, 640px);
+    min-height: 420px;
   }
   .atelier .ledger-bottom {
     grid-template-columns: 1fr;
@@ -815,8 +815,23 @@
 }
 
 @media (max-width: 600px) {
+  .atelier .site-header {
+    height: 46px;
+    position: static;
+  }
+  .atelier .preview-column {
+    padding: 0 0 12px;
+  }
+  .atelier .stage {
+    border-radius: 0;
+    border-inline: 0;
+    border-top: 0;
+  }
+  .atelier .gallery-ledger {
+    padding-inline: 16px;
+  }
   .atelier .stage-top {
-    top: 10px;
+    top: 8px;
     inset-inline: 8px;
     justify-content: center;
   }
@@ -838,7 +853,7 @@
     letter-spacing: 0;
   }
   .atelier .stage-bottom {
-    bottom: 10px;
+    bottom: 8px;
     inset-inline: 10px;
   }
   .atelier .view-actions button {
@@ -846,7 +861,7 @@
     font-size: 11px;
   }
   .atelier #viewport {
-    inset: 46px 0 44px;
+    inset: 38px 0 36px;
   }
   .atelier .metrics div {
     padding: 8px 6px 2px 0;
