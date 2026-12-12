@@ -263,6 +263,10 @@ function showStats() {
 async function updatePreview() {
   const version = ++revision;
   const snapshot = [...beads];
+  const status = $('scene-status');
+  const retry = $('retry-models');
+  retry.hidden = true;
+  status.style.removeProperty('--loaded');
   let plan;
   try {
     plan = planDesign(snapshot, parts, typeScales, gapMm, shape, viewer.handEnabled);
@@ -271,33 +275,40 @@ async function updatePreview() {
     design = null;
     showStats();
     $('length-review').hidden = true;
-    $('scene-status').textContent = error.message;
+    status.textContent = error.message;
     return;
   }
   design = plan;
   showStats();
   $('length-review').hidden = !snapshot.some(({ type }) => parts[type].threading.status !== 'user_confirmed_preview');
   try {
-    if (await viewer.setDesign(snapshot, plan, shape, $('twist-spread').valueAsNumber, (done, total) => {
-      if (version === revision && !$('preview-poster').hidden) {
-        const status = $('scene-status');
-        status.textContent = '正在载入 3D 珠型 ' + done + ' / ' + total;
+    const complete = await viewer.setDesign(snapshot, plan, shape, $('twist-spread').valueAsNumber,
+      (done, total, displayed, failed) => {
+        if (version !== revision) return;
+        if (displayed && !$('preview-poster').hidden) {
+          $('preview-poster').hidden = true;
+          performance.mark('necklace-3d-ready');
+          $('viewport').dataset.readyMs = String(Math.round(performance.now()));
+        }
+        if (displayed) updateViewHint();
+        if (failed) {
+          status.textContent = `${failed} 款模型加载失败。已载入 ${done} / ${total} 款。`;
+          retry.hidden = false;
+        } else if (done < total) {
+          status.textContent = displayed ? `可旋转 · 已载入 ${done} / ${total} 款` : `正在载入 3D 珠型 ${done} / ${total}`;
+        }
         status.style.setProperty('--loaded', (100 * done / total) + '%');
-      }
-    }) && version === revision) {
-      if (!$('preview-poster').hidden) {
-        $('preview-poster').hidden = true;
-        performance.mark('necklace-3d-ready');
-        $('viewport').dataset.readyMs = String(Math.round(performance.now()));
-      }
-      $('scene-status').textContent = '';
-      updateViewHint();
+      });
+    if (version === revision && complete) {
+      status.textContent = '';
+      status.style.removeProperty('--loaded');
+      return true;
     }
   } catch (error) {
     if (version !== revision) return;
-    viewer.clear();
-    $('scene-status').style.removeProperty('--loaded');
-    $('scene-status').textContent = '模型加载失败。' + error.message;
+    status.style.removeProperty('--loaded');
+    status.textContent = '模型加载失败。' + error.message;
+    retry.hidden = false;
   }
 }
 
@@ -368,6 +379,7 @@ function wireControls() {
     };
   }
   $('reset-view').onclick = () => viewer.reset();
+  $('retry-models').onclick = () => updatePreview();
   $('twist-spread').addEventListener('input', event => {
     const degrees = event.currentTarget.valueAsNumber;
     $('twist-spread-value').value = degrees ? '±' + degrees + '°' : '0°';
@@ -468,7 +480,7 @@ function wireControls() {
     button.textContent = '正在生成图文清单…';
     try {
       const version = revision;
-      if (!design) throw Error();
+      if (!design || Number($('viewport').dataset.beads) !== beads.length) throw Error();
       const guide = await makeGuide(beads, parts, typeScales, design.totalMm, gapMm, viewer);
       if (revision !== version) throw Error();
       downloadFile('项链配珠清单.html', guide, 'text/html;charset=utf-8');

@@ -55,9 +55,14 @@ h1, h2, p, dl, dd { margin: 0; }
 }
 #viewport { position: absolute; inset: 48px 0 36px; }
 #preview-poster { position: absolute; inset: 54px 0 44px; width: 100%; height: calc(100% - 98px); object-fit: contain; pointer-events: none; }
-.stage:has(#preview-poster:not([hidden])) #scene-status {
-  inset: auto 12px 52px; margin: auto; width: fit-content; padding: 5px 12px;
-  border-radius: 20px; background: var(--paper); color: var(--ink);
+.scene-feedback {
+  position: absolute; inset: auto 12px 52px; z-index: 1;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px;
+  margin-inline: auto; width: fit-content; max-width: calc(100% - 24px); padding: 5px 12px;
+  border-radius: 6px; background: var(--paper); color: var(--ink);
+}
+.scene-feedback:has(#scene-status:empty):has(#retry-models[hidden]) {
+  display: none;
 }
 #scene-status[style*="--loaded"]::after {
   content: ""; display: block; height: 3px; margin-top: 4px; border-radius: 4px;
@@ -82,7 +87,7 @@ h1, h2, p, dl, dd { margin: 0; }
 .view-actions { display: flex; gap: 5px; white-space: nowrap; }
 .view-actions button { border: 1px solid var(--stage-border); border-radius: 2px; }
 .view-actions button[aria-pressed=true] { color: var(--stage-active-text); background: var(--stage-active); }
-#scene-status { position: absolute; inset: 45% 16px auto; text-align: center; pointer-events: none; z-index: 1; }
+#scene-status { text-align: center; font-size: 12px; }
 #scene-status:empty, #code-error:empty, #startup-status:empty { display: none; }
 .preview-selection { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px 10px; padding: 7px 0; border-bottom: 1px solid var(--rule); font-size: 12px; }
 .preview-selection p { color: var(--muted); }

@@ -46,7 +46,10 @@
           </div>
           <img id="preview-poster" src="./preview-poster.png" alt="默认项链搭配示例" fetchpriority="high">
           <div id="viewport"></div>
-          <p id="scene-status" role="status">正在加载真实模型…</p>
+          <div class="scene-feedback">
+            <p id="scene-status" role="status">正在加载真实模型…</p>
+            <button id="retry-models" class="secondary" type="button" hidden>重试缺失模型</button>
+          </div>
           <div class="stage-bottom">
             <span id="view-hint">点选珠子 · 拖动旋转 · 滚轮或双指缩放</span>
             <div class="view-actions">

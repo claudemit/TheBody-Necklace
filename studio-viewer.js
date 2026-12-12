@@ -188,7 +188,7 @@ export class StudioViewer {
         drag.target = key;
         marker.style.left = x + 'px';
         marker.style.top = y + 'px';
-        marker.textContent = '第 ' + index + ' 颗';
+        marker.textContent = '第 ' + (item.index ?? index) + ' 颗';
         marker.hidden = false;
       }
       this.render();
@@ -357,7 +357,7 @@ export class StudioViewer {
     const part = this.parts[type];
     const modelKey = (part.version ?? '') + ':' + part.file;
     if (!this.models.has(modelKey)) {
-      const pending = this.loader.loadAsync(part.file).then(gltf => {
+      const pending = this.fetchModel(part.file).then(gltf => {
         const oldMaterials = new Set();
         const nodes = [];
         for (const [mesh, association] of gltf.parser.associations) {
@@ -401,20 +401,59 @@ export class StudioViewer {
     return this.models.get(modelKey);
   }
 
+  async fetchModel(file) {
+    const url = new URL(file, document.baseURI);
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 45000);
+    let data;
+    try {
+      const response = await fetch(url, { signal: controller.signal });
+      if (!response.ok) throw new Error(`模型请求返回 HTTP ${response.status}`);
+      data = await response.arrayBuffer();
+    } finally {
+      clearTimeout(timeout);
+    }
+    return this.loader.parseAsync(data, new URL('.', url).href);
+  }
+
   async setDesign(beads, plan, shape, twistSpread, onProgress) {
     const version = this.version = (this.version ?? 0) + 1;
-    const types = [...new Set(beads.map(bead => bead.type))];
-    let loaded = 0;
-    onProgress?.(loaded, types.length);
-    const models = new Map(await Promise.all(types.map(async type => {
-      const model = await this.load(type);
-      onProgress?.(++loaded, types.length);
-      return [type, model];
-    })));
+    const counts = new Map();
+    for (const { type } of beads) counts.set(type, (counts.get(type) ?? 0) + 1);
+    const types = [...counts.keys()].sort((a, b) => counts.get(b) - counts.get(a));
+    const models = new Map();
+    let displayed = 0;
+    const report = failed => onProgress?.(models.size, types.length, displayed, failed);
+    report(0);
+    const loadType = async type => {
+      models.set(type, await this.load(type));
+      if (version !== this.version) return;
+      const available = [...models.keys()].reduce((sum, id) => sum + counts.get(id), 0);
+      if (onProgress && available >= Math.ceil(beads.length / 4) && models.size < types.length) {
+        this.renderDesign(beads, plan, shape, twistSpread, models);
+        displayed = available;
+      }
+      report(0);
+    };
+    // Start the most repeated bead first so one small file can reveal much of the strand.
+    const first = Promise.allSettled(types.slice(0, 1).map(loadType));
+    await Promise.race([first, new Promise(resolve => setTimeout(resolve, 450))]);
     if (version !== this.version) return false;
+    const [initial, remaining] = await Promise.all([first, Promise.allSettled(types.slice(1).map(loadType))]);
+    if (version !== this.version) return false;
+    const failures = [...initial, ...remaining].filter(result => result.status === 'rejected');
+    if (models.size) this.renderDesign(beads, plan, shape, twistSpread, models);
+    displayed = models.size ? this.instances.size : 0;
+    report(failures.length);
+    return !failures.length;
+  }
+
+  renderDesign(beads, plan, shape, twistSpread, models) {
     this.cancelDrag?.();
+    const complete = beads.every(bead => models.has(bead.type));
     const components = beads.map((bead, index) => {
       const { type, key, twistSeed = key } = bead;
+      if (!models.has(type)) return null;
       const { scene, bounds, box } = models.get(type);
       const part = this.parts[type];
       const { entry, exit } = part.threading;
@@ -428,9 +467,9 @@ export class StudioViewer {
     const handScale = this.handLengthMm / modelHandLengthMm;
     const sizing = new THREE.Vector3();
     const matrix = new THREE.Matrix4();
-    const mounting = this.handEnabled && shape !== 'circle';
-    const lower = this.handEnabled && !mounting;
-    const pendants = new Set(components.flatMap(({ part }, i) => part.role === 'cross' ? [i] : []));
+    const mounting = complete && this.handEnabled && shape !== 'circle';
+    const lower = complete && this.handEnabled && !mounting;
+    const pendants = new Set(components.flatMap((component, i) => component?.part.role === 'cross' ? [i] : []));
     const obstacles = [];
     const boxesFor = path =>
       components.map((component, index) => {
@@ -447,10 +486,12 @@ export class StudioViewer {
     const next = new Map();
     const beadBounds = [];
     const frame = new THREE.Box3();
+    if (!complete) frame.setFromPoints(points);
     const beadBox = new THREE.Box3();
     this.loop.clear();
     this.loop.visible = true;
     for (const [index, component] of components.entries()) {
+      if (!component) continue;
       const { type, key, scene, part, bounds, box, scale } = component;
       const previous = this.instances.get(key);
       const object = previous?.part === part ? previous.object : scene.clone();
@@ -467,7 +508,7 @@ export class StudioViewer {
       const beadRadius = bounds.radius * scale;
       beadBounds.push({ center, radius: beadRadius });
       object.userData.beadKey = key;
-      next.set(key, { type, part, object, box, bounds: new THREE.Sphere(center, beadRadius) });
+      next.set(key, { type, part, object, box, index: index + 1, bounds: new THREE.Sphere(center, beadRadius) });
       this.loop.add(object);
     }
     this.instances = next;
@@ -500,7 +541,7 @@ export class StudioViewer {
     else delete this.container.dataset.handMm;
     this.updateGroundShadows();
     this.container.dataset.shape = shape;
-    this.container.dataset.beads = beads.length;
+    this.container.dataset.beads = next.size;
     if (!previousFrame || shapeChanged || handChanged || !this.manualView) this.reset();
     else this.reframe(previousFrame);
     return true;
@@ -568,7 +609,7 @@ export class StudioViewer {
 
   async setHandReference(visible) {
     if (visible && !this.hand) {
-      const { scene: model } = await this.loader.loadAsync('./media/96e4287a17d31e2b2f6f9bdd.glb');
+      const { scene: model } = await this.loader.loadAsync('./la-cathedrale-hand.glb');
       this.handModel = model;
       const capture = () => {
         const bounds = new THREE.Box3().setFromObject(model, true);
