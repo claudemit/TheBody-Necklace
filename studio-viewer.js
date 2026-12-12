@@ -609,7 +609,7 @@ export class StudioViewer {
 
   async setHandReference(visible) {
     if (visible && !this.hand) {
-      const { scene: model } = await this.loader.loadAsync('./la-cathedrale-hand.glb');
+      const { scene: model } = await this.fetchModel('./media/96e4287a17d31e2b2f6f9bdd.glb');
       this.handModel = model;
       const capture = () => {
         const bounds = new THREE.Box3().setFromObject(model, true);
