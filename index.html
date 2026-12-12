@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>NECKLACE STUDIO · 项链定制</title>
+  <title>THE BODY STYLE · Bespoke Necklace Atelier</title>
   <link rel="preload" as="image" href="./preview-poster.webp" fetchpriority="high">
+  <link rel="modulepreload" href="./studio-375963f85dae6cddaf7cf955.js">
   <script>
   if ('DecompressionStream' in window) {
-    window.studioCode = fetch('./studio-0386fd6d95bacdb71219141b.js.bin',{cache:'force-cache',priority:'high'}).catch(()=>null);
     const entries = [["media/020304977beed32ca31de75e.glb",19200],["media/837ef1b48ab3e20709853b05.glb",19244],["media/fe64624cc0d3477e38d1a86a.glb",78264],["media/4528bf1bbe58906f713e304a.glb",32200],["media/08e111d03a5f3fe92109e5f3.glb",37736],["media/e0621ee73245999771cc21e2.glb",32768],["media/0e5f920f7c6198134acb9b7e.glb",26428],["media/2b32bb626014c00d737bbb33.glb",50708],["media/ac5a39e6b89676247811ff89.glb",33048],["media/385b6e0772f1b4325a90c624.glb",61880]];
     const models = window.strandModels = new Map();
     const complete = entries.map(([file]) => {
@@ -19,7 +19,7 @@
       const controller = new AbortController();
       let timeout;
       try {
-        timeout = setTimeout(()=>controller.abort(),45000);
+        timeout = setTimeout(()=>controller.abort(),8000);
         const res = await fetch('./media/strand-fb353ef531bc43b99718cb9c.bin',{cache:'force-cache',priority:'low',signal:controller.signal});
         if (!res.ok) throw Error('Model pack unavailable');
         const reader = res.body.pipeThrough(new DecompressionStream('gzip')).getReader();
@@ -30,7 +30,7 @@
           const {done,value}=await reader.read();
           if (done) break;
           clearTimeout(timeout);
-          timeout = setTimeout(()=>controller.abort(),12000);
+          timeout = setTimeout(()=>controller.abort(),5000);
           bytes.set(value,offset);
           offset+=value.length;
           while (index<entries.length && offset>=end) {
@@ -48,29 +48,43 @@
   }
   </script>
   <link rel="stylesheet" href="./studio.css?v=wine">
-  <link rel="stylesheet" href="./atelier.css?v=brass1">
+  <link rel="stylesheet" href="./atelier.css?v=atelier2">
   
 </head>
 <body class="atelier">
   <header class="site-header">
-    <div class="identity" lang="en"><p>THE BODY STYLE</p><h1><a href="./index.html">NECKLACE STUDIO</a></h1><p>Design. Customize. Make it yours.</p></div>
-  </header>
-  <main id="studio" inert>
-    <div class="intro">
-      <p>选长度，一键配珠。直接拖动预览里的珠子调整顺序。</p>
+    <div class="identity" lang="en">
+      <p class="eyebrow">THE BODY STYLE</p>
+      <h1><a href="./index.html">NECKLACE ATELIER</a></h1>
     </div>
+    <p class="header-note">Bespoke Studio · 选链长 · 挑珠饰 · 拖珠排序</p>
+    <div class="header-actions">
+      <button type="button" class="atelier-info-btn" popovertarget="atelier-notes" aria-haspopup="dialog">工艺与说明</button>
+    </div>
+  </header>
 
+  <div id="atelier-notes" popover="auto" class="atelier-popover" role="dialog" aria-label="工坊工艺与交互说明">
+    <div class="popover-head">
+      <span lang="en">ATELIER NOTES</span>
+      <button type="button" class="popover-close" popovertarget="atelier-notes" popovertargetaction="hide" aria-label="关闭说明">✕</button>
+    </div>
+    <p>本工作台用于私人定制配珠推演：可直接拖动 3D 展台中的珠饰调整穿绳顺序，或切换暖石膏 / 暗夜黑丝绒光效赏析材质质感。</p>
+    <p id="length-review" hidden>注：部分珠饰穿孔位置仍在最终工艺核验中，成品链长可能存在细微手工公差。</p>
+    <p class="popover-credit">手部雕塑参照：<a href="https://sketchfab.com/3d-models/la-cathedrale-d0ba1f143173484f87961fc50d46bdcf" target="_blank" rel="noopener">《La Cathédrale》by Migg</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
+  </div>
+
+  <main id="studio" inert>
     <div class="workbench">
       <section class="preview-column" aria-labelledby="preview-label">
         <div class="stage" id="stage" data-backdrop="black">
           <div class="stage-top">
-            <h2 id="preview-label">3D 预览</h2>
+            <h2 id="preview-label"><span lang="en">3D GALLERY</span></h2>
             <div class="stage-controls">
-              <div class="shape-switch" role="group" aria-label="预览底色">
-                <button type="button" data-backdrop-option="white" aria-pressed="false">白底</button>
-                <button type="button" data-backdrop-option="black" aria-pressed="true">黑底</button>
+              <div class="shape-switch" role="group" aria-label="展台光效">
+                <button type="button" data-backdrop-option="white" aria-pressed="false">暖石膏</button>
+                <button type="button" data-backdrop-option="black" aria-pressed="true">黑丝绒</button>
               </div>
-              <div class="shape-switch" role="group" aria-label="展示形态">
+              <div class="shape-switch" role="group" aria-label="陈列形态">
                 <button type="button" data-shape="circle" aria-pressed="false">圆形</button>
                 <button type="button" data-shape="ellipse" aria-pressed="true">自然垂挂</button>
                 <button type="button" data-shape="figure-eight" aria-pressed="false">8 字缠绕</button>
@@ -91,107 +105,125 @@
             </div>
           </div>
         </div>
-        <div class="preview-selection" role="group" aria-label="预览选中珠操作">
-          <span id="bead-count"></span><p id="preview-selected-bead"></p>
-          <div class="order-actions">
-            <button id="remove" class="primary remove-bead" type="button">删除选中珠子</button>
+
+        <div class="gallery-ledger">
+          <div class="preview-selection" role="group" aria-label="当前选中珠饰信息">
+            <div class="selection-meta">
+              <span id="bead-count"></span>
+              <p id="preview-selected-bead"></p>
+            </div>
+          </div>
+          <div class="ledger-bottom">
+            <dl class="metrics">
+              <div><dt>估算链长</dt><dd id="length">—</dd></div>
+              <div><dt>目标偏差</dt><dd id="difference">—</dd></div>
+              <div><dt>围成圆径</dt><dd id="diameter">—</dd></div>
+            </dl>
+            <details class="advanced ledger-counts"><summary>用珠明细</summary><p id="counts"></p></details>
           </div>
         </div>
-        <dl class="metrics">
-          <div><dt>当前链长（估算）</dt><dd id="length">—</dd></div>
-          <div><dt>与目标相差</dt><dd id="difference">—</dd></div>
-          <div><dt>围成圆后的直径</dt><dd id="diameter">—</dd></div>
-        </dl>
-        <details class="advanced"><summary>查看用珠数量</summary><p id="counts"></p></details><p class="hint" id="length-review" hidden>部分珠子的穿孔位置尚未确认，成品长度可能有偏差。</p>
       </section>
 
-      <aside class="config">
-        <button id="print-list" class="primary" type="button">↓ 导出配珠清单</button>
-        <section class="config-section sizing" aria-labelledby="sizing-label">
-          <h2 id="sizing-label"><i>01</i> 选择项链长度</h2>
-          <div class="presets" aria-label="常用长度"><button type="button" data-cm="45" aria-pressed="true">45 cm</button><button type="button" data-cm="65" aria-pressed="false">65 cm</button><button type="button" data-cm="80" aria-pressed="false">80 cm</button><button type="button" data-cm="" aria-pressed="false">自定义</button></div><div class="sizing-fields">
-            <label>想要的长度 <span class="with-unit"><input id="target" type="number" value="45" min="1" max="1000" step="0.1" required><span>cm</span></span></label>
-            <label>珠子之间的间隔 <span class="with-unit"><input id="gap" type="number" value="1" min="0" max="20" step="0.1" required><span>mm</span></span></label>
-          </div>
-          <details class="mix"><summary>自定义配珠比例与挂件数量</summary>
-          <fieldset class="suggest-group" id="suggest-group" hidden>
-            <legend>每组放几颗基础珠？</legend>
-            <div id="suggest-group-counts"></div>
-          </fieldset>
-          <div class="suggest-actions">
-            <label for="suggest-crosses">十字架数量</label>
-            <input id="suggest-crosses" type="number" min="0" max="19" step="1" value="1" required>
-        </div></details><button id="suggest-design" class="primary" type="button">按长度随机配珠</button><p class="hint">点击后替换整串，保留已设置的尺寸。</p>
-          <p id="suggest-summary" class="hint" role="status"></p>
-        </section>
-        <section class="config-section" aria-labelledby="library-label">
-          <h2 id="library-label"><i>02</i> 挑选珠子</h2><p id="pick-guide" class="hint"></p>
-          <div class="catalog" id="catalog" role="group" aria-label="珠子类型"></div>
-          <div class="catalog-actions">
-            <button class="primary" id="add" type="button">＋ 加在这颗后面</button>
-            <button class="secondary" id="replace" type="button">替换这颗</button>
-          </div>
-        </section>
-        <section class="config-section" id="dimension-controls" aria-labelledby="dimension-label">
-          <h2 id="dimension-label"><i>03</i> 调整大小</h2><p class="hint">同类珠子一起变大或变小，也可以直接输入毫米数。</p>
-          <div class="dimension-row">
-            <label id="clasp-scale-label" for="clasp-scale">A 卡扣直径</label>
-            <input id="clasp-scale" type="range" min="15" max="30" step="0.1" value="18">
-            <div class="with-unit dimension-value"><input id="clasp-scale-exact" type="number" min="15" max="30" step="0.1" value="18" required aria-labelledby="clasp-scale-label" aria-describedby="clasp-unit"><span id="clasp-unit">mm</span></div>
-          </div>
-          <div class="dimension-row">
-            <label id="cross-scale-label" for="cross-scale">B 十字架长度</label>
-            <input id="cross-scale" type="range" min="40" max="80" step="0.1" value="50">
-            <div class="with-unit dimension-value"><input id="cross-scale-exact" type="number" min="40" max="80" step="0.1" value="50" required aria-labelledby="cross-scale-label" aria-describedby="cross-unit"><span id="cross-unit">mm</span></div>
-          </div>
-          <div class="dimension-row">
-            <label id="basic-scale-label" for="basic-scale">C 方珠边长</label>
-            <input id="basic-scale" type="range" min="8" max="20" step="0.1" value="15">
-            <div class="with-unit dimension-value"><input id="basic-scale-exact" type="number" min="8" max="20" step="0.1" value="15" required aria-labelledby="basic-scale-label" aria-describedby="basic-unit"><span id="basic-unit">mm</span></div>
-          </div>
-          <div class="dimension-row">
-            <label id="decorative-scale-label" for="decorative-scale">造型珠边长</label>
-            <input id="decorative-scale" type="range" min="15" max="30" step="0.1" value="18">
-            <div class="with-unit dimension-value"><input id="decorative-scale-exact" type="number" min="15" max="30" step="0.1" value="18" required aria-labelledby="decorative-scale-label" aria-describedby="decorative-unit"><span id="decorative-unit">mm</span></div>
-          </div>
-          <details class="advanced"><summary>手部大小与珠子转动效果</summary>          <div class="dimension-row" id="hand-size" hidden>
-            <label id="hand-length-label" for="hand-length">手长（指尖至掌根）</label>
-            <input id="hand-length" type="range" min="14" max="21" step="0.1" value="18">
-            <div class="with-unit dimension-value"><input id="hand-length-exact" type="number" min="14" max="21" step="0.1" value="18" required aria-labelledby="hand-length-label" aria-describedby="hand-unit"><span id="hand-unit">cm</span></div>
-          </div>
-          <p class="hint" id="hand-credit" hidden><a href="https://sketchfab.com/3d-models/la-cathedrale-d0ba1f143173484f87961fc50d46bdcf">《La Cathédrale》由 Migg 扫描</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · 网页适配</p>
-          <div class="dimension-row">
-            <label for="twist-spread">珠子转动幅度</label>
-            <input id="twist-spread" type="range" min="0" max="180" step="1" value="8" aria-describedby="twist-help">
-            <output id="twist-spread-value" for="twist-spread">±8°</output>
-            <span id="twist-help" class="visually-hidden">C 和 D 型珠子绕穿绳轴旋转，A 卡扣和 B 十字架固定。0 度关闭随机旋转。</span>
-          </div>
-</details></section>
+      <aside class="config" aria-label="定制工作台">
+        <div class="atelier-tabs" role="tablist" aria-label="定制步骤">
+          <button type="button" role="tab" id="tab-sizing" aria-controls="panel-sizing" aria-selected="true" data-atelier-tab="sizing"><i>01</i> 链长</button>
+          <button type="button" role="tab" id="tab-catalog" aria-controls="panel-catalog" aria-selected="false" data-atelier-tab="catalog"><i>02</i> 珠饰</button>
+          <button type="button" role="tab" id="tab-dimensions" aria-controls="dimension-controls" aria-selected="false" data-atelier-tab="dimensions"><i>03</i> 尺寸</button>
+        </div>
+
+        <div class="config-panels">
+          <section class="config-section sizing" id="panel-sizing" role="tabpanel" aria-labelledby="tab-sizing">
+            <h2 id="sizing-label"><i>01</i> 链长与配比</h2>
+            <p class="section-lead">选择佩戴长度，一键生成平衡比例的专属珠串。</p>
+            <div class="presets" aria-label="常用长度">
+              <button type="button" data-cm="45" aria-pressed="true">45 cm</button>
+              <button type="button" data-cm="65" aria-pressed="false">65 cm</button>
+              <button type="button" data-cm="80" aria-pressed="false">80 cm</button>
+              <button type="button" data-cm="" aria-pressed="false">自定义</button>
+            </div>
+            <div class="sizing-fields">
+              <label>目标链长 <span class="with-unit"><input id="target" type="number" value="45" min="1" max="1000" step="0.1" required><span>cm</span></span></label>
+              <label>珠间留白 <span class="with-unit"><input id="gap" type="number" value="1" min="0" max="20" step="0.1" required><span>mm</span></span></label>
+            </div>
+            <details class="mix">
+              <summary>高级配珠比例与挂件数量</summary>
+              <fieldset class="suggest-group" id="suggest-group" hidden>
+                <legend>每组基础珠颗数</legend>
+                <div id="suggest-group-counts"></div>
+              </fieldset>
+              <div class="suggest-actions">
+                <label for="suggest-crosses">十字架挂件数量</label>
+                <input id="suggest-crosses" type="number" min="0" max="19" step="1" value="1" required>
+              </div>
+            </details>
+            <button id="suggest-design" class="secondary atelier-ghost-gold" type="button">按长度随机配珠</button>
+            <p class="hint">重新生成整串搭配，并保留当前自定义的珠饰尺寸。</p>
+            <p id="suggest-summary" class="hint" role="status"></p>
+          </section>
+
+          <section class="config-section" id="panel-catalog" role="tabpanel" aria-labelledby="tab-catalog" hidden>
+            <h2 id="library-label"><i>02</i> 珠饰图鉴</h2>
+            <p id="pick-guide" class="hint"></p>
+            <div class="catalog" id="catalog" role="group" aria-label="珠子类型"></div>
+            <div class="catalog-actions">
+              <button class="secondary atelier-ghost-gold" id="add" type="button">＋ 加在这颗后面</button>
+              <button class="secondary" id="replace" type="button">替换当前珠</button>
+            </div>
+            <button class="secondary atelier-danger-btn catalog-remove" id="remove" type="button">✕ 移除当前选中珠</button>
+          </section>
+
+          <section class="config-section" id="dimension-controls" role="tabpanel" aria-labelledby="tab-dimensions" hidden>
+            <h2 id="dimension-label"><i>03</i> 尺寸微调</h2>
+            <p class="hint">同类珠饰联动缩放，可直接拖动或输入精确毫米数。</p>
+            <div class="dimension-row">
+              <label id="clasp-scale-label" for="clasp-scale">A 卡扣直径</label>
+              <input id="clasp-scale" type="range" min="15" max="30" step="0.1" value="18">
+              <div class="with-unit dimension-value"><input id="clasp-scale-exact" type="number" min="15" max="30" step="0.1" value="18" required aria-labelledby="clasp-scale-label" aria-describedby="clasp-unit"><span id="clasp-unit">mm</span></div>
+            </div>
+            <div class="dimension-row">
+              <label id="cross-scale-label" for="cross-scale">B 十字架长度</label>
+              <input id="cross-scale" type="range" min="40" max="80" step="0.1" value="50">
+              <div class="with-unit dimension-value"><input id="cross-scale-exact" type="number" min="40" max="80" step="0.1" value="50" required aria-labelledby="cross-scale-label" aria-describedby="cross-unit"><span id="cross-unit">mm</span></div>
+            </div>
+            <div class="dimension-row">
+              <label id="basic-scale-label" for="basic-scale">C 方珠边长</label>
+              <input id="basic-scale" type="range" min="8" max="20" step="0.1" value="15">
+              <div class="with-unit dimension-value"><input id="basic-scale-exact" type="number" min="8" max="20" step="0.1" value="15" required aria-labelledby="basic-scale-label" aria-describedby="basic-unit"><span id="basic-unit">mm</span></div>
+            </div>
+            <div class="dimension-row">
+              <label id="decorative-scale-label" for="decorative-scale">造型珠边长</label>
+              <input id="decorative-scale" type="range" min="15" max="30" step="0.1" value="18">
+              <div class="with-unit dimension-value"><input id="decorative-scale-exact" type="number" min="15" max="30" step="0.1" value="18" required aria-labelledby="decorative-scale-label" aria-describedby="decorative-unit"><span id="decorative-unit">mm</span></div>
+            </div>
+            <details class="advanced">
+              <summary>展台手部比例与自然转角</summary>
+              <div class="dimension-row" id="hand-size" hidden>
+                <label id="hand-length-label" for="hand-length">手长（指尖至掌根）</label>
+                <input id="hand-length" type="range" min="14" max="21" step="0.1" value="18">
+                <div class="with-unit dimension-value"><input id="hand-length-exact" type="number" min="14" max="21" step="0.1" value="18" required aria-labelledby="hand-length-label" aria-describedby="hand-unit"><span id="hand-unit">cm</span></div>
+              </div>
+              <p class="hint" id="hand-credit" hidden><a href="https://sketchfab.com/3d-models/la-cathedrale-d0ba1f143173484f87961fc50d46bdcf" target="_blank" rel="noopener">《La Cathédrale》由 Migg 扫描</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
+              <div class="dimension-row">
+                <label for="twist-spread">珠子自然转角</label>
+                <input id="twist-spread" type="range" min="0" max="180" step="1" value="8" aria-describedby="twist-help">
+                <output id="twist-spread-value" for="twist-spread">±8°</output>
+                <span id="twist-help" class="visually-hidden">C 和 D 型珠子绕穿绳轴旋转，A 卡扣和 B 十字架固定。0 度关闭随机旋转。</span>
+              </div>
+            </details>
+          </section>
+        </div>
+
+        <div class="atelier-dock">
+          <button id="print-list" class="primary atelier-export" type="button">↓ 导出专属配珠清单</button>
+          <p class="dock-caption">离线图文定制单 · 含逐颗穿珠顺序与尺寸规格</p>
+        </div>
       </aside>
     </div>
 
-    <p id="order-feedback" role="status"></p><p class="visually-hidden" id="edit-status" role="status"></p>
+    <p id="order-feedback" role="status"></p>
+    <p class="visually-hidden" id="edit-status" role="status"></p>
   </main>
   <p id="startup-status" role="alert"></p>
-  <script type="module">
-    const src = './studio-0386fd6d95bacdb71219141b.js';
-    async function load() {
-      if ('DecompressionStream' in window) {
-        let url;
-        try {
-          const res = await window.studioCode;
-          if (!res?.ok) throw Error('Bundle unavailable');
-          const bytes = await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-          url = URL.createObjectURL(new Blob([bytes],{type:'text/javascript'}));
-          await import(url);
-          return;
-        } catch { /* Use standard ES modules on older or restricted browsers. */ }
-        finally { if (url) URL.revokeObjectURL(url); }
-      }
-      await import(src);
-    }
-    load().catch(() => {document.getElementById('scene-status').textContent='加载失败，请刷新重试。'});
-  </script>
+  <script type="module" src="./studio-375963f85dae6cddaf7cf955.js" fetchpriority="high"></script>
 </body>
 </html>
-
